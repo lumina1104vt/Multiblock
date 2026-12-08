@@ -8,8 +8,6 @@ import appeng.api.networking.IGrid;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.MEStorage;
-import appeng.api.util.DimensionalBlockPos;
-import appeng.blockentity.networking.WirelessAccessPointBlockEntity;
 import com.lumina.lmb.builder.BuilderContent;
 import com.lumina.lmb.builder.MaterialSource;
 import net.minecraft.core.GlobalPos;
@@ -20,8 +18,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The builder and AE2 (only loaded when AE2 is installed). The builder links like a wireless terminal:
- * put it in a wireless access point. It then reaches the network while the player is in range of one of
- * the network's access points, and costs no power.
+ * put it in a wireless access point. It then reaches the network wherever the player is (any distance, any
+ * dimension) as long as that access point's chunk is loaded, and costs no power.
  */
 public final class AeMaterials {
     private AeMaterials() {}
@@ -51,7 +49,7 @@ public final class AeMaterials {
         if (level == null || !level.isLoaded(link.pos())) return null;
         if (!(level.getBlockEntity(link.pos()) instanceof IWirelessAccessPoint linked)) return null;
         IGrid grid = linked.getGrid();
-        if (grid == null || !inRange(grid, player)) return null;
+        if (grid == null) return null;
         MEStorage storage = grid.getStorageService().getInventory();
         IActionSource source = IActionSource.ofPlayer(player);
         return new MaterialSource() {
@@ -68,15 +66,5 @@ public final class AeMaterials {
                 return stack;
             }
         };
-    }
-
-    private static boolean inRange(IGrid grid, ServerPlayer player) {
-        for (WirelessAccessPointBlockEntity ap : grid.getActiveMachines(WirelessAccessPointBlockEntity.class)) {
-            DimensionalBlockPos loc = ap.getLocation();
-            if (!ap.isActive() || loc.getLevel() != player.level()) continue;
-            double r = ap.getRange();
-            if (loc.getPos().getCenter().distanceToSqr(player.position()) <= r * r) return true;
-        }
-        return false;
     }
 }
