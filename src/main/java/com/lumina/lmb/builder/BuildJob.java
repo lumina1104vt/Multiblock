@@ -42,8 +42,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * One build (or take-down) the builder started. In creative mode it runs at once; otherwise a few blocks
- * a tick, from the controller outwards (taking down: towards the controller), until done or stopped.
+ * One build (or take-down) the builder started. In creative mode it runs at once; otherwise as many blocks
+ * a tick as fit in a short slice of it, from the controller outwards (taking down: towards the controller), until done or stopped.
  *
  * <p>Which placement: a formed or damaged structure is repaired (or taken down) as it is. For a pending
  * one, the placement closest to complete; when several are equally close (a lone controller), the one
@@ -53,7 +53,10 @@ import java.util.UUID;
  * the way are never broken: they are reported.
  */
 public final class BuildJob {
+    /** Blocks a tick at the least, however slow they are. */
     private static final int PER_TICK = 16;
+    /** Past that, a build goes on for this long a tick (of the 50 ms there are): it places as many blocks as that holds. */
+    private static final long TICK_NANOS = 12_000_000L;
     private static final int REPORT_POSITIONS = 3;
     private static final Map<UUID, BuildJob> JOBS = new HashMap<>();
 
@@ -149,7 +152,7 @@ public final class BuildJob {
             player.displayClientMessage(Component.translatable("lumina_multiblock.builder.no_suggestion", noSuggestion[0]), false);
         }
         if (job.creative) {
-            job.run(player, Integer.MAX_VALUE);
+            job.run(player, Integer.MAX_VALUE, 0);
             job.report(player);
         } else {
             JOBS.put(player.getUUID(), job);
@@ -224,7 +227,7 @@ public final class BuildJob {
                 it.remove();
                 continue;
             }
-            job.run(p, PER_TICK);
+            job.run(p, PER_TICK, TICK_NANOS);
             if (job.next >= job.steps.size()) {
                 it.remove();
                 job.report(p);
@@ -236,14 +239,15 @@ public final class BuildJob {
         JOBS.clear();
     }
 
-    private void run(ServerPlayer p, int budget) {
+    private void run(ServerPlayer p, int atLeast, long nanos) {
         ServerLevel level = p.serverLevel();
         MaterialSource.Chain materials = creative ? null : MaterialSource.of(p, link);
         if (materials != null && materials.linkUnreachable() && !warnedLink) {
             warnedLink = true;
             p.displayClientMessage(Component.translatable("lumina_multiblock.builder.link_unreachable"), false);
         }
-        while (next < steps.size() && budget-- > 0) {
+        long stop = System.nanoTime() + nanos;
+        for (int done = 0; next < steps.size() && (done < atLeast || System.nanoTime() < stop); done++) {
             Step s = steps.get(next++);
             if (!level.isLoaded(s.pos)) continue;
             if (s.target == null) {

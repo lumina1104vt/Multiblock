@@ -2,6 +2,7 @@
   "emi.category.lumina_multiblock.structures": "Multiblock Structures",
   "lumina_multiblock.builder.no_room": "Out of room: %s blocks not removed",
   "gui.lumina_multiblock.jei.view_hint": "Drag to turn, scroll to zoom, shift-scroll for layers",
+  "gui.lumina_multiblock.jei.controller": "Controller position: layer %1$s of %2$s, x %3$s, z %4$s",
   "gui.lumina_multiblock.jei.structures": "Multiblock Structures",
   "item.lumina_multiblock.builder": "Multiblock Builder",
   "lumina_multiblock.builder.modes": "Builder Modes",

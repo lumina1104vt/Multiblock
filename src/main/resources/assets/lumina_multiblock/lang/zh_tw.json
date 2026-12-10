@@ -2,6 +2,7 @@
   "emi.category.lumina_multiblock.structures": "多方塊結構",
   "lumina_multiblock.builder.no_room": "空間不足，%s 個方塊未拆除",
   "gui.lumina_multiblock.jei.view_hint": "拖曳旋轉，滾輪縮放，Shift＋滾輪逐層切片",
+  "gui.lumina_multiblock.jei.controller": "控制器位置：第 %1$s／%2$s 層，X %3$s、Z %4$s",
   "gui.lumina_multiblock.jei.structures": "多方塊結構",
   "item.lumina_multiblock.builder": "多方塊建造器",
   "lumina_multiblock.builder.modes": "建造器模式",
