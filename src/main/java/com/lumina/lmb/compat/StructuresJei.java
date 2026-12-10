@@ -111,7 +111,12 @@ public class StructuresJei implements IModPlugin {
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, Structure s, IFocusGroup focuses) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 1, 1).setStandardSlotBackground().addItemStacks(s.controllers());
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 1, 1).setStandardSlotBackground().addItemStacks(s.controllers())
+                    .addRichTooltipCallback((view, tooltip) -> {
+                        int[] c = StructureMesh.of(s.def()).controller();
+                        if (c != null)
+                            tooltip.add(Component.translatable("gui.lumina_multiblock.jei.controller", c[1] + 1, StructureMesh.of(s.def()).sizeY(), c[0] + 1, c[2] + 1));
+                    });
             // also a use of the controller, so U on it finds the structure as R does
             builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addItemStacks(s.controllers());
             builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addItemStacks(StructureInfo.parts(s.def()));

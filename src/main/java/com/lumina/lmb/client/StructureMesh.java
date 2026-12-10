@@ -45,7 +45,12 @@ public final class StructureMesh {
     private final int sizeX, sizeY, sizeZ;
     private final @Nullable VertexBuffer[] layers;
 
-    private StructureMesh(RoleField<BlockState> field) {
+    /** The controller's cell (x, y, z) nearest the middle, or null when the field has none. */
+    private final int @Nullable [] controller;
+
+    private StructureMesh(Definition<BlockState> def) {
+        RoleField<BlockState> field = def.field(def.paramCombos().get(0));
+        controller = findController(field, def.anchorRole());
         sizeX = field.sizeX();
         sizeY = field.sizeY();
         sizeZ = field.sizeZ();
@@ -95,7 +100,30 @@ public final class StructureMesh {
     }
 
     public static StructureMesh of(Definition<BlockState> def) {
-        return CACHE.computeIfAbsent(def.id(), id -> new StructureMesh(def.field(def.paramCombos().get(0))));
+        return CACHE.computeIfAbsent(def.id(), id -> new StructureMesh(def));
+    }
+
+    private static int @Nullable [] findController(RoleField<BlockState> field, Role<BlockState> anchor) {
+        int[] best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int x = 0; x < field.sizeX(); x++)
+            for (int y = 0; y < field.sizeY(); y++)
+                for (int z = 0; z < field.sizeZ(); z++) {
+                    if (field.role(field.index(x, y, z)) != anchor)
+                        continue;
+                    double dx = x + 0.5 - field.sizeX() / 2.0, dy = y + 0.5 - field.sizeY() / 2.0, dz = z + 0.5 - field.sizeZ() / 2.0;
+                    double distance = dx * dx + dy * dy + dz * dz;
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = new int[]{x, y, z};
+                    }
+                }
+        return best;
+    }
+
+    /** The controller's cell (x, y, z) counted from the structure's low corner, or null. */
+    public int @Nullable [] controller() {
+        return controller;
     }
 
     private static @Nullable BlockState first(List<BlockState> blocks) {
